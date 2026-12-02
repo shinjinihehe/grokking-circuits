@@ -55,3 +55,13 @@ Each run trains for at most **40,000 epochs** and stops early once test accuracy
   labelled exploratory in the write-up.
 - All numbers in the write-up come from `python -m grok.phase5_analysis`, which reads saved results only.
 - Runs that fail to grok, or grok into an algorithm other than the Fourier one, are reported.
+
+## Log of changes after registration
+
+- **2 Dec 2026, bug fix (no design change).** The trainer did not save a checkpoint at the epoch where
+  a run stopped early unless it fell on the regular checkpoint interval (every 5,000 epochs in the grid),
+  so the key-frequency step read the untrained epoch-0 weights. Found after 2 of 90 runs had finished; both
+  were deleted along with all partial runs, and the grid will be re-run from scratch with the fix.
+  Grid, stop rule, measurements, thresholds and analyses are unchanged. The only results seen from the
+  2 discarded runs were their grokking epochs (p = 113, weight decay 0.3, train fraction 0.5: epochs
+  1,100 and 1,200).

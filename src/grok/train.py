@@ -60,9 +60,11 @@ def train(cfg: dict, out_dir: Path, epochs: int | None = None, device: str | Non
             if verbose:
                 print(" ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in row.items()), flush=True)
             above = above + 1 if row["test_acc"] >= t["stop_at_test_acc"] else 0
-        if epoch % t["checkpoint_every"] == 0 or epoch == n_epochs:
+        stopping = above >= t["stop_patience"]
+        # always save the last epoch, including when stopping early: analyses load the latest checkpoint
+        if epoch % t["checkpoint_every"] == 0 or epoch == n_epochs or stopping:
             torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, out_dir / f"ckpt_{epoch:06d}.pt")
-        if above >= t["stop_patience"]:
+        if stopping:
             if verbose:
                 print(f"stopping early at epoch {epoch}: test accuracy held above {t['stop_at_test_acc']}")
             break
