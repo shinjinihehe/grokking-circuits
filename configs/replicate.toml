@@ -1,0 +1,26 @@
+# Replication config: matches Nanda et al. 2023 (arXiv:2301.05217), section 3.
+name = "replicate-add-p113"
+
+[data]
+op = "add"          # "add": (a + b) mod p, a, b in 0..p-1   |   "mul": (a * b) mod p, a, b in 1..p-1
+p = 113
+train_frac = 0.3
+data_seed = 598
+
+[model]
+d_model = 128
+n_heads = 4
+d_head = 32
+d_mlp = 512
+act_fn = "relu"
+model_seed = 999
+
+[train]
+lr = 1e-3
+weight_decay = 1.0
+betas = [0.9, 0.98]
+epochs = 40000
+log_every = 100
+checkpoint_every = 100
+stop_at_test_acc = 0.999   # stop early once test accuracy holds above this for `stop_patience` logs
+stop_patience = 20
